@@ -1,5 +1,5 @@
 """
-MINI-PROJET GSR1 - ENSA Tanger (Mod-M115)
+MINI-PROJET GSR1 - ENSA Tanger 
 Propagation d'une onde électromagnétique à l'interface air–solution aqueuse de NaCl
 Étude des coefficients de Fresnel (Γ, T, R, T') et application au dosage d'une solution saline
 
