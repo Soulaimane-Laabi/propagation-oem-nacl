@@ -7,6 +7,37 @@ st.set_page_config(
     layout="wide",
 )
 
+# Style personnalisé pour rendre les boutons bien visibles
+st.markdown(
+    """
+    <style>
+    /* Bouton principal dans la sidebar (Aller à f_opt) : Bleu vif */
+    section[data-testid="stSidebar"] button[kind="primary"] {
+        background-color: #1d4ed8 !important;
+        border-color: #1d4ed8 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    section[data-testid="stSidebar"] button[kind="primary"]:hover {
+        background-color: #1e40af !important;
+        border-color: #1e40af !important;
+    }
+    /* Bouton principal dans la zone centrale (Nouveau tirage bruit) : Vert émeraude */
+    section.main button[kind="primary"] {
+        background-color: #047857 !important;
+        border-color: #047857 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    section.main button[kind="primary"]:hover {
+        background-color: #065f46 !important;
+        border-color: #065f46 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # Constantes physiques (SI)
 C0_LIGHT = 299792458.0
 MU0 = 4.0 * np.pi * 1e-7
@@ -111,7 +142,12 @@ with st.sidebar:
     if "log_f" not in st.session_state:
         st.session_state.log_f = float(np.log10(144.0e6))
 
-    st.button("Aller à f_opt (144.0 MHz)", on_click=set_f_opt, use_container_width=True)
+    st.button(
+        "Aller à f_opt (144.0 MHz)",
+        on_click=set_f_opt,
+        type="primary",
+        use_container_width=True,
+    )
 
     log_f = st.slider(
         "Fréquence (échelle log10)",
@@ -416,7 +452,7 @@ else:
 
     with c2:
         st.subheader("Résultats du dosage simulé")
-        if st.button("Nouveau tirage bruit", use_container_width=True):
+        if st.button("Nouveau tirage aléatoire", type="primary", use_container_width=True):
             st.session_state.noise_z = float(np.random.normal(0.0, 1.0))
             st.rerun()
         st.code(
