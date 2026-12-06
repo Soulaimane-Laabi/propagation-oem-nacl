@@ -89,7 +89,7 @@ def set_f_opt():
     st.session_state.log_f = float(np.log10(144.0e6))
 
 
-st.title("Propagation d'une onde électromagnétique à l'interface air–solution aqueuse de NaCl")
+st.subheader("Propagation d'une onde électromagnétique à l'interface air–solution aqueuse de NaCl")
 st.caption("ENSA Tanger — Filière GSR1 | Module : Propagation Libre | Réalisé par : Soulaimane Laabi")
 
 with st.sidebar:
@@ -152,10 +152,12 @@ ang_G = float(np.angle(res["Gamma"], deg=True))
 abs_T = float(np.abs(res["T"]))
 delta_val = float(res["delta"])
 
-col1, col2, col3, col4, col5 = st.columns(5)
+col1, col2, col3 = st.columns(3)
 col1.metric("Fréquence f", fmt_freq(f_val))
 col2.metric("Conductivité σ", f"{res['sigma']:.3f} S/m")
 col3.metric("Réflexion |Γ|", f"{abs_G:.4f}", f"{ang_G:.1f}°")
+
+col4, col5 = st.columns(2)
 col4.metric("Transmission |T|", f"{abs_T:.4f}")
 col5.metric("Épaisseur de peau δ", f"{delta_val * 1000:.2f} mm")
 
