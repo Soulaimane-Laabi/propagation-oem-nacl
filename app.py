@@ -352,7 +352,10 @@ elif vue.startswith("3."):
 # VUE 4 : ÉTALONNAGE & DOSAGE (PARTIE E)
 # ==============================================================================
 else:
-    col_d1, col_d2, col_d3 = st.columns([2, 2, 1])
+    if "noise_z" not in st.session_state:
+        st.session_state.noise_z = 0.25
+
+    col_d1, col_d2 = st.columns(2)
     with col_d1:
         C_inconnue = st.slider(
             "Concentration inconnue C_vraie (mol/L)",
@@ -373,12 +376,6 @@ else:
             key="sigma_bruit",
             format="%.4f",
         )
-    with col_d3:
-        if "noise_z" not in st.session_state:
-            st.session_state.noise_z = 0.25
-        st.write("")
-        if st.button("Nouveau tirage bruit", use_container_width=True):
-            st.session_state.noise_z = float(np.random.normal(0.0, 1.0))
 
     pts_C = np.linspace(0.05, 0.15, 11)
     pts_G = np.abs(solve_em(f_val, pts_C)["Gamma"])
@@ -419,6 +416,9 @@ else:
 
     with c2:
         st.subheader("Résultats du dosage simulé")
+        if st.button("Nouveau tirage bruit", use_container_width=True):
+            st.session_state.noise_z = float(np.random.normal(0.0, 1.0))
+            st.rerun()
         st.code(
             f"Fréquence de mesure   : {fmt_freq(f_val)}\n"
             f"Concentration vraie   : {C_inconnue:.4f} mol/L\n"
