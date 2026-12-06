@@ -2,7 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
 
-# Configuration de la page Streamlit
 st.set_page_config(
     page_title="Propagation OEM & Dosage NaCl — ENSA Tanger",
     layout="wide",
@@ -16,9 +15,9 @@ ETA0 = np.sqrt(MU0 / EPS0)
 EPS_INF = 4.9
 
 
-def debye_stogryn_params(C: float):
+def debye_stogryn_params(C):
     """Paramètres diélectriques de Debye-Stogryn pour NaCl aqueux à T = 25 °C."""
-    N = C  # Normalité ≈ C (mol/L) pour NaCl (1:1)
+    N = C
     eps_sw = 78.29
     a_eps = 1.0 - 0.2551 * N + 0.05151 * N**2 - 0.006889 * N**3
     eps_s = eps_sw * a_eps
@@ -27,7 +26,6 @@ def debye_stogryn_params(C: float):
     b_tau = 1.0 - 0.04896 * N + 0.02967 * N**2 - 0.005644 * N**3
     tau = tau_w * b_tau
 
-    # Conductivité ionique Stogryn (25 °C) en S/m
     sigma = N * (
         10.394
         - 2.3776 * N
@@ -87,11 +85,13 @@ def fmt_freq(f: float) -> str:
     return f"{f / 1e9:.2f} GHz" if f >= 1e9 else f"{f / 1e6:.1f} MHz"
 
 
-# --- EN-TÊTE ---
+def set_f_opt():
+    st.session_state.log_f = float(np.log10(144.0e6))
+
+
 st.title("Propagation d'une onde électromagnétique à l'interface air–solution aqueuse de NaCl")
 st.caption("ENSA Tanger — Filière GSR1 | Module : Propagation Libre | Réalisé par : Soulaimane Laabi")
 
-# --- BARRE LATÉRALE : NAVIGATION & PARAMÈTRES ---
 with st.sidebar:
     st.header("Navigation")
     vue = st.radio(
@@ -102,6 +102,7 @@ with st.sidebar:
             "3. Sensibilité & f_opt (Partie D)",
             "4. Étalonnage & Dosage (Partie E)",
         ],
+        key="vue_active",
     )
 
     st.divider()
@@ -110,16 +111,15 @@ with st.sidebar:
     if "log_f" not in st.session_state:
         st.session_state.log_f = float(np.log10(144.0e6))
 
-    if st.button("Aller à f_opt (144.0 MHz)", use_container_width=True):
-        st.session_state.log_f = float(np.log10(144.0e6))
+    st.button("Aller à f_opt (144.0 MHz)", on_click=set_f_opt, use_container_width=True)
 
     log_f = st.slider(
         "Fréquence (échelle log10)",
         min_value=7.0,
         max_value=float(np.log10(50e9)),
-        value=st.session_state.log_f,
-        step=0.01,
+        step=0.001,
         key="log_f",
+        format="%.3f",
     )
     f_val = 10.0**log_f
     st.info(f"Fréquence sélectionnée : **{fmt_freq(f_val)}**")
@@ -130,6 +130,8 @@ with st.sidebar:
         max_value=0.20,
         value=0.10,
         step=0.005,
+        key="C_val",
+        format="%.3f",
     )
 
     st.divider()
@@ -144,22 +146,21 @@ with st.sidebar:
         """
     )
 
-# --- INDICATEURS CLÉS (KPI) ---
 res = solve_em(f_val, C_val)
 abs_G = float(np.abs(res["Gamma"]))
 ang_G = float(np.angle(res["Gamma"], deg=True))
 abs_T = float(np.abs(res["T"]))
+delta_val = float(res["delta"])
 
 col1, col2, col3, col4, col5 = st.columns(5)
 col1.metric("Fréquence f", fmt_freq(f_val))
 col2.metric("Conductivité σ", f"{res['sigma']:.3f} S/m")
 col3.metric("Réflexion |Γ|", f"{abs_G:.4f}", f"{ang_G:.1f}°")
 col4.metric("Transmission |T|", f"{abs_T:.4f}")
-col5.metric("Épaisseur de peau δ", f"{res['delta'] * 1000:.2f} mm")
+col5.metric("Épaisseur de peau δ", f"{delta_val * 1000:.2f} mm")
 
 st.divider()
 
-# Grille fréquentielle commune [10 MHz, 50 GHz]
 f_grid = np.logspace(7, np.log10(50e9), 400)
 res_grid_nacl = solve_em(f_grid, C_val)
 res_grid_eau = solve_em(f_grid, 0.0)
@@ -168,7 +169,7 @@ res_grid_eau = solve_em(f_grid, 0.0)
 # VUE 1 : ONDES & ATTÉNUATION (PARTIES A & B)
 # ==============================================================================
 if vue.startswith("1."):
-    z_max_cm = float(np.clip(res["delta"] * 250.0, 8.0, 25.0))
+    z_max_cm = float(np.clip(delta_val * 250.0, 8.0, 25.0))
     z_air_cm = np.linspace(-z_max_cm, 0.0, 300)
     z_sol_cm = np.linspace(0.0, z_max_cm, 300)
     z_air = z_air_cm / 100.0
@@ -190,8 +191,8 @@ if vue.startswith("1."):
     ax1.plot(z_sol_cm, env, "--", color="seagreen", lw=1.2, label="Enveloppe $\\pm |T|e^{-\\alpha z}$")
     ax1.plot(z_sol_cm, -env, "--", color="seagreen", lw=1.2)
     ax1.axvline(0.0, color="black", lw=1.5, label="Dioptre $z = 0$")
-    if res["delta"] * 100.0 <= z_max_cm:
-        ax1.axvline(res["delta"] * 100.0, color="purple", ls="-.", label=f"Épaisseur de peau $\\delta = {res['delta']*100:.2f}$ cm")
+    if delta_val * 100.0 <= z_max_cm:
+        ax1.axvline(delta_val * 100.0, color="purple", ls="-.", label=f"Épaisseur de peau $\\delta = {delta_val*100:.2f}$ cm")
     ax1.set_title(f"Propagation spatiale et continuité de Re(E) au dioptre (f = {fmt_freq(f_val)}, C = {C_val:.3f} mol/L)")
     ax1.set_xlabel("Position z (cm)   [z < 0 : Air  |  z > 0 : Solution NaCl]")
     ax1.set_ylabel("Champ électrique Re(E) (V/m)")
@@ -318,7 +319,7 @@ elif vue.startswith("3."):
     g_plus = np.abs(solve_em(f_grid, 0.105)["Gamma"])
     g_minus = np.abs(solve_em(f_grid, 0.095)["Gamma"])
     sens = np.abs(g_plus - g_minus) / 0.01
-    delta_G_01 = sens * 0.01 * 1000.0  # en 10^-3
+    delta_G_01 = sens * 0.01 * 1000.0
 
     c1, c2 = st.columns(2)
     with c1:
@@ -351,12 +352,29 @@ elif vue.startswith("3."):
 else:
     col_d1, col_d2, col_d3 = st.columns([2, 2, 1])
     with col_d1:
-        C_inconnue = st.slider("Concentration inconnue C_vraie (mol/L)", 0.050, 0.150, 0.114, 0.001)
+        C_inconnue = st.slider(
+            "Concentration inconnue C_vraie (mol/L)",
+            min_value=0.050,
+            max_value=0.150,
+            value=0.114,
+            step=0.001,
+            key="C_inconnue",
+            format="%.3f",
+        )
     with col_d2:
-        sigma_bruit = st.slider("Bruit instrumental VNA σ_|Γ|", 0.0000, 0.0060, 0.0020, 0.0002, format="%.4f")
+        sigma_bruit = st.slider(
+            "Bruit instrumental VNA σ_|Γ|",
+            min_value=0.0000,
+            max_value=0.0060,
+            value=0.0020,
+            step=0.0002,
+            key="sigma_bruit",
+            format="%.4f",
+        )
     with col_d3:
         if "noise_z" not in st.session_state:
             st.session_state.noise_z = 0.25
+        st.write("")
         if st.button("Nouveau tirage bruit", use_container_width=True):
             st.session_state.noise_z = float(np.random.normal(0.0, 1.0))
 
