@@ -22,7 +22,7 @@ st.markdown(
         background-color: #1e40af !important;
         border-color: #1e40af !important;
     }
-    /* Bouton principal dans la zone centrale (Nouveau tirage bruit) : Vert émeraude */
+    /* Bouton principal dans la zone centrale (Nouveau tirage aléatoire) : Vert émeraude */
     section.main button[kind="primary"] {
         background-color: #047857 !important;
         border-color: #047857 !important;
@@ -121,17 +121,17 @@ def set_f_opt():
 
 
 st.subheader("Propagation d'une onde électromagnétique à l'interface air–solution aqueuse de NaCl")
-st.caption("ENSA Tanger — Filière GSR1 | Module : Propagation Libre | Réalisé par : Soulaimane Laabi")
+st.caption("ENSA Tanger — Filière GSR1 | Module : Propagation Libre")
 
 with st.sidebar:
     st.header("Navigation")
     vue = st.radio(
         "Choisir une vue d'analyse :",
         [
-            "1. Ondes & Atténuation (A & B)",
-            "2. Spectre & Fresnel (Partie C)",
-            "3. Sensibilité & f_opt (Partie D)",
-            "4. Étalonnage & Dosage (Partie E)",
+            "1. Ondes & Atténuation",
+            "2. Spectre & Fresnel",
+            "3. Sensibilité & f_opt",
+            "4. Étalonnage & Dosage",
         ],
         key="vue_active",
     )
@@ -204,7 +204,7 @@ res_grid_nacl = solve_em(f_grid, C_val)
 res_grid_eau = solve_em(f_grid, 0.0)
 
 # ==============================================================================
-# VUE 1 : ONDES & ATTÉNUATION (PARTIES A & B)
+# VUE 1 : ONDES & ATTÉNUATION
 # ==============================================================================
 if vue.startswith("1."):
     z_max_cm = float(np.clip(delta_val * 250.0, 8.0, 25.0))
@@ -273,7 +273,7 @@ if vue.startswith("1."):
         plt.close(fig3)
 
 # ==============================================================================
-# VUE 2 : SPECTRE & FRESNEL (PARTIE C)
+# VUE 2 : SPECTRE & FRESNEL
 # ==============================================================================
 elif vue.startswith("2."):
     c1, c2 = st.columns(2)
@@ -332,7 +332,7 @@ elif vue.startswith("2."):
         plt.close(fig4)
 
 # ==============================================================================
-# VUE 3 : SENSIBILITÉ & FRÉQUENCE OPTIMALE (PARTIE D)
+# VUE 3 : SENSIBILITÉ & FRÉQUENCE OPTIMALE
 # ==============================================================================
 elif vue.startswith("3."):
     fig1, ax1 = plt.subplots(figsize=(11, 3.6))
@@ -385,7 +385,7 @@ elif vue.startswith("3."):
         plt.close(fig3)
 
 # ==============================================================================
-# VUE 4 : ÉTALONNAGE & DOSAGE (PARTIE E)
+# VUE 4 : ÉTALONNAGE & DOSAGE
 # ==============================================================================
 else:
     if "noise_z" not in st.session_state:
